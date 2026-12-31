@@ -7,10 +7,10 @@
 import { INITIAL_CONFIG, INITIAL_PRODUCTS } from './data.js';
 
 const STORAGE_KEYS = {
-  config: 'ble_store_config_v1',
-  products: 'ble_store_products_v1',
-  cart: 'ble_store_cart_v1',
-  adminSession: 'ble_admin_session_v1'
+  config: 'sym_store_config_v2',
+  products: 'sym_store_products_v2',
+  cart: 'sym_store_cart_v2',
+  adminSession: 'sym_admin_session_v2'
 };
 
 function safeReadJson(key, fallback) {

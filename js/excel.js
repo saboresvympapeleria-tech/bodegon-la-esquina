@@ -64,16 +64,19 @@ export async function parseCatalogFile(file) {
   const buffer = await file.arrayBuffer();
   const workbook = XLSX.read(buffer, { type: 'array' });
 
-  const firstSheetName = workbook.SheetNames[0];
-  if (!firstSheetName) {
+  const preferredSheet =
+    workbook.SheetNames.find((n) => normalizeHeader(n) === 'productos') ||
+    workbook.SheetNames.find((n) => normalizeHeader(n) === 'catalogo') ||
+    workbook.SheetNames[0];
+  if (!preferredSheet) {
     throw new Error('El archivo no contiene hojas de cálculo.');
   }
 
-  const sheet = workbook.Sheets[firstSheetName];
+  const sheet = workbook.Sheets[preferredSheet];
   const rawRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
 
   if (!rawRows.length) {
-    throw new Error('La primera hoja está vacía. Usa la plantilla de ejemplo.');
+    throw new Error('La hoja de productos está vacía. Usa la plantilla de ejemplo.');
   }
 
   const products = [];
@@ -88,17 +91,19 @@ export async function parseCatalogFile(file) {
     });
 
     const rawName = String(pickField(normRow, ['nombre', 'producto', 'descripcion', 'name'])).trim();
-    const rawCode = String(pickField(normRow, ['codigo', 'sku', 'id', 'code'])).trim();
+    const rawCode = String(
+      pickField(normRow, ['codigo', 'sku', 'codigodebarras', 'barcode', 'code'])
+    ).trim();
     const rawCategory = String(pickField(normRow, ['categoria', 'rubro', 'grupo', 'category'])).trim() || 'General';
     const rawPrice = pickField(normRow, ['preciousd', 'precio', 'usd', 'priceusd', 'price', 'preciodolares']);
-    const rawStatus = pickField(normRow, ['estado', 'disponibilidad', 'disponible', 'status']);
+    const rawStatus = pickField(normRow, ['estado', 'disponibilidad', 'disponible', 'activo', 'status']);
     const rawImage = String(pickField(normRow, ['imagen', 'image', 'foto', 'urlimagen'])).trim();
     const rawPresentation = String(pickField(normRow, ['presentacion', 'unidad', 'tamano', 'peso', 'presentation'])).trim();
     const rawBestseller = pickField(normRow, ['destacado', 'masvendido', 'lomasvendido', 'bestseller']);
     const rawPromo = pickField(normRow, ['promocion', 'promo', 'oferta']);
 
-    if (!rawName) {
-      warnings.push(`Fila ${rowNum}: omitida (sin nombre).`);
+    if (!rawName || /^[.\s\-_]+$/.test(rawName)) {
+      warnings.push(`Fila ${rowNum}: omitida (sin nombre válido).`);
       return;
     }
 
@@ -135,7 +140,7 @@ export async function parseCatalogFile(file) {
   }
 
   return {
-    sheetName: firstSheetName,
+    sheetName: preferredSheet,
     totalRows: rawRows.length,
     products,
     warnings

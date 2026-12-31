@@ -40,13 +40,44 @@ function normalizeText(str) {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
+const CATEGORY_STYLES = {
+  'Chocolatería y Cacao': {
+    bg1: '#F6EFEA', bg2: '#EBDDD3', fg: '#5D3522',
+    icon: '<path d="M124 114h72v78a14 14 0 01-14 14h-44a14 14 0 01-14-14v-78z" fill="currentColor" opacity="0.14" stroke="currentColor" stroke-width="5"/><path d="M124 144h72M148 114v92M172 114v92" stroke="currentColor" stroke-width="4" opacity="0.7"/><path d="M116 114l16-18h56l16 18" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>'
+  },
+  'Ingredientes y Esencias': {
+    bg1: '#FEF7EA', bg2: '#F8E6C6', fg: '#9A5B13',
+    icon: '<path d="M138 106h44v18l24 54a22 22 0 01-20 30h-52a22 22 0 01-20-30l24-54v-18z" fill="currentColor" opacity="0.14" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M132 106h56" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M126 174h68" stroke="currentColor" stroke-width="4" opacity="0.6" stroke-linecap="round"/>'
+  },
+  'Moldes y Utensilios': {
+    bg1: '#EEF4F8', bg2: '#DAE6EF', fg: '#2C536D',
+    icon: '<rect x="108" y="138" width="104" height="58" rx="14" fill="currentColor" opacity="0.14" stroke="currentColor" stroke-width="5"/><path d="M108 158h104M128 118c0-10 64-10 64 0" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="160" cy="112" r="6" fill="currentColor"/>'
+  },
+  'Decoración y Repostería': {
+    bg1: '#FDF0F4', bg2: '#F5D9E3', fg: '#9D3B5E',
+    icon: '<path d="M160 104l11 33 34 2-26 22 9 33-28-19-28 19 9-33-26-22 34-2 11-33z" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><circle cx="116" cy="116" r="5" fill="currentColor" opacity="0.65"/><circle cx="206" cy="186" r="6" fill="currentColor" opacity="0.65"/>'
+  },
+  'Empaques y Desechables': {
+    bg1: '#ECF5F2', bg2: '#D4E8E0', fg: '#0E6245',
+    icon: '<path d="M114 134l46-24 46 24v52l-46 24-46-24v-52z" fill="currentColor" opacity="0.14" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M114 134l46 24 46-24M160 158v52" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>'
+  },
+  'Toppers, Velas y Papelería': {
+    bg1: '#F4F0FA', bg2: '#E4DAF3', fg: '#5B3E96',
+    icon: '<path d="M160 104c8 10 8 20 0 26-8-6-8-16 0-26z" fill="#F59E0B" stroke="#D97706" stroke-width="2"/><rect x="148" y="132" width="24" height="68" rx="6" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="5"/><path d="M148 154l24-8M148 176l24-8" stroke="currentColor" stroke-width="4" opacity="0.65"/>'
+  }
+};
+
 function getFallbackImageDataUri(category = 'Producto') {
-  const initial = escapeHtml((category || 'P').trim().charAt(0).toUpperCase());
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320">
-    <rect width="320" height="320" fill="#F2F0EA"/>
-    <rect x="96" y="88" width="128" height="128" rx="28" fill="#E3E0D6"/>
-    <text x="160" y="168" text-anchor="middle" font-family="system-ui, sans-serif" font-size="56" font-weight="800" fill="#0E6245">${initial}</text>
-    <text x="160" y="252" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#6B736F">${escapeHtml(category.slice(0, 18))}</text>
+  const st = CATEGORY_STYLES[category] || {
+    bg1: '#F2F0EA', bg2: '#E6E3DA', fg: '#0E6245',
+    icon: '<rect x="116" y="112" width="88" height="88" rx="22" fill="currentColor" opacity="0.14" stroke="currentColor" stroke-width="5"/>'
+  };
+  const label = escapeHtml((category || 'Producto').slice(0, 26));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 56 320 240" width="320" height="240">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${st.bg1}"/><stop offset="100%" stop-color="${st.bg2}"/></linearGradient></defs>
+    <rect y="56" width="320" height="240" fill="url(#g)"/>
+    <g color="${st.fg}">${st.icon}</g>
+    <text x="160" y="256" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="${st.fg}" opacity="0.9">${label}</text>
   </svg>`;
   return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
@@ -1371,7 +1402,7 @@ function bindAdminEvents(container) {
 
   // Restaurar demo
   container.querySelector('#admin-reset-demo-btn')?.addEventListener('click', async () => {
-    if (!window.confirm('¿Restaurar los 8 productos de muestra y la configuración inicial?')) return;
+    if (!window.confirm('¿Restaurar los 157 productos de Sabores VyM362.CA y la configuración inicial?')) return;
     const { config, products } = await storeRepository.resetDemoData();
     state.config = config;
     state.products = products;

@@ -98,7 +98,7 @@ body {
 
 .product-img-wrap {
   background: #F7F6F2;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 3;
 }
 
 .product-card[data-status="Agotado"] .product-img-wrap img {
