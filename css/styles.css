@@ -1,0 +1,173 @@
+:root {
+  --canvas: #F6F5F1;
+  --surface: #FFFFFF;
+  --surface-soft: #F0EFEA;
+  --border: #E4E2DA;
+  --border-strong: #CECCC3;
+  --ink: #141917;
+  --ink-muted: #58615D;
+  --brand: #0E6245;
+  --brand-hover: #0A4C35;
+  --brand-soft: #E6F4EE;
+  --whatsapp: #1DA851;
+  --whatsapp-hover: #178F44;
+  --danger: #B42318;
+  --danger-soft: #FDECEC;
+  --amber: #92400E;
+  --amber-soft: #FEF3C7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  background-color: var(--canvas);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra horizontal de filtros sin scrollbar visible */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Animaciones suaves y discretas */
+@keyframes drawerIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes drawerOut {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes pulseBadge {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+.drawer-enter {
+  animation: drawerIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.backdrop-enter {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+.toast-enter {
+  animation: toastIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.badge-bump {
+  animation: pulseBadge 0.32s ease-out;
+}
+
+/* Tarjeta de producto con hover sutil */
+.product-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+@media (hover: hover) {
+  .product-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -14px rgba(20, 25, 23, 0.22);
+    border-color: var(--border-strong);
+  }
+}
+
+.product-img-wrap {
+  background: #F7F6F2;
+  aspect-ratio: 1 / 1;
+}
+
+.product-card[data-status="Agotado"] .product-img-wrap img {
+  filter: grayscale(0.65);
+  opacity: 0.72;
+}
+
+/* Acordeón FAQ */
+details.faq-item > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details.faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+details.faq-item[open] .faq-chevron {
+  transform: rotate(180deg);
+}
+.faq-chevron {
+  transition: transform 0.2s ease;
+}
+
+/* Toggle switch para inventario en /admin */
+.switch-track {
+  width: 44px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #D6D3CB;
+  position: relative;
+  transition: background-color 0.18s ease;
+  flex-shrink: 0;
+}
+.switch-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transition: transform 0.18s ease;
+}
+.switch-btn[aria-checked="true"] .switch-track {
+  background: var(--brand);
+}
+.switch-btn[aria-checked="true"] .switch-track::after {
+  transform: translateX(20px);
+}
+
+/* Foco accesible consistente */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Ocultar flechas nativas de inputs numéricos donde molestan */
+input[type="number"].no-spinner::-webkit-outer-spin-button,
+input[type="number"].no-spinner::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"].no-spinner {
+  -moz-appearance: textfield;
+}
+
+/* Campo de dirección condicional */
+.collapse-panel {
+  overflow: hidden;
+  transition: max-height 0.25s ease, opacity 0.2s ease;
+}

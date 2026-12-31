@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bodegón La Esquina — Catálogo y Pedidos por WhatsApp</title>
+  <meta
+    name="description"
+    content="Catálogo digital con precios actualizados en USD y bolívares (Bs.), carrito multimoneda y cierre rápido de pedidos por WhatsApp."
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E6245'/%3E%3Cpath d='M16 24l4-8h24l4 8v22a4 4 0 01-4 4H20a4 4 0 01-4-4V24zm10 8h12' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
+  />
+
+  <!-- Tipografía limpia y legible -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS v3 vía CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            canvas: '#F6F5F1',
+            ink: '#141917',
+            brand: {
+              DEFAULT: '#0E6245',
+              hover: '#0A4C35',
+              soft: '#E6F4EE'
+            },
+            wa: {
+              DEFAULT: '#1DA851',
+              hover: '#178F44'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- SheetJS (xlsx) vía CDN para lectura y exportación de archivos Excel en el navegador -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-[#F6F5F1] text-[#141917]">
+  <!-- Barra superior informativa -->
+  <div id="top-info-bar" class="bg-[#141917] text-[#F6F5F1] text-xs sm:text-[13px]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-9 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 min-w-0 truncate">
+        <svg class="w-3.5 h-3.5 shrink-0 text-[#4ADE80]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+        </svg>
+        <span id="topbar-message" class="truncate font-medium">Hoy abierto: 8:00 a. m. – 8:00 p. m.</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0 bg-white/10 px-2.5 py-0.5 rounded-full">
+        <span class="text-[#C8CEC9] hidden xs:inline sm:inline">Tasa:</span>
+        <span id="topbar-rate" class="font-bold tabular-nums text-white">Bs. 54,85 / $</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Encabezado fijo -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E4E2DA]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Nombre del negocio -->
+        <a
+          href="#/"
+          id="brand-link"
+          class="flex items-center gap-2.5 shrink-0 group focus:outline-none"
+          aria-label="Ir al catálogo"
+        >
+          <span class="w-9 h-9 rounded-xl bg-[#0E6245] text-white flex items-center justify-center shadow-sm group-hover:bg-[#0A4C35] transition-colors">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l2-3h14l2 3M4 7v11a2 2 0 002 2h12a2 2 0 002-2V7M9 11h6"/>
+            </svg>
+          </span>
+          <div class="leading-tight">
+            <span id="header-store-name" class="block font-extrabold text-[15px] sm:text-base tracking-tight text-[#141917]">
+              Bodegón La Esquina
+            </span>
+            <span class="hidden sm:block text-[11px] font-medium text-[#58615D]">Catálogo multimoneda</span>
+          </div>
+        </a>
+
+        <!-- Buscador central (desktop) -->
+        <div class="hidden sm:flex flex-1 max-w-lg mx-4 relative">
+          <svg class="w-4 h-4 text-[#58615D] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+          </svg>
+          <input
+            id="search-input-desktop"
+            type="search"
+            autocomplete="off"
+            placeholder="Buscar por nombre, código o categoría…"
+            class="w-full pl-10 pr-9 py-2 text-sm bg-[#F6F5F1] border border-[#E4E2DA] rounded-xl text-[#141917] placeholder-[#6B736F] focus:bg-white focus:border-[#0E6245] focus:outline-none transition-colors"
+            aria-label="Buscar productos"
+          />
+          <button
+            id="search-clear-desktop"
+            type="button"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#58615D] hover:text-[#141917]"
+            aria-label="Limpiar búsqueda"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Acciones derecha -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <a
+            href="#/admin"
+            id="nav-admin-link"
+            class="inline-flex items-center gap-1.5 h-10 px-2.5 sm:px-3 rounded-xl border border-[#E4E2DA] text-[#58615D] hover:text-[#141917] hover:bg-[#F6F5F1] text-xs font-semibold transition-colors"
+            title="Panel administrativo"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <span class="hidden md:inline">Admin</span>
+          </a>
+
+          <button
+            id="open-cart-btn"
+            type="button"
+            class="relative inline-flex items-center gap-2 h-10 px-3 sm:px-3.5 rounded-xl bg-[#141917] hover:bg-[#242B28] text-white text-sm font-semibold transition-colors"
+            aria-label="Abrir carrito"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 9m12-9l2 9M9 21a1 1 0 100-2 1 1 0 000 2zm8 0a1 1 0 100-2 1 1 0 000 2z"/>
+            </svg>
+            <span class="hidden sm:inline">Carrito</span>
+            <span
+              id="cart-count-badge"
+              class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#4ADE80] text-[#141917] text-xs font-extrabold tabular-nums"
+            >0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Buscador móvil -->
+      <div id="mobile-search-wrap" class="sm:hidden mt-2.5 relative">
+        <svg class="w-4 h-4 text-[#58615D] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+        </svg>
+        <input
+          id="search-input-mobile"
+          type="search"
+          autocomplete="off"
+          placeholder="Buscar producto, código o categoría…"
+          class="w-full pl-9 pr-9 py-2 text-sm bg-[#F6F5F1] border border-[#E4E2DA] rounded-xl text-[#141917] placeholder-[#6B736F] focus:bg-white focus:border-[#0E6245] focus:outline-none"
+          aria-label="Buscar productos"
+        />
+        <button
+          id="search-clear-mobile"
+          type="button"
+          class="hidden absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#58615D]"
+          aria-label="Limpiar búsqueda"
+        >
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="flex-1 w-full">
+    <!-- VISTA PÚBLICA (/) -->
+    <section id="view-storefront" class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+      <!-- Encabezado compacto del catálogo -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-3.5 sm:mb-4">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#141917]">
+            Catálogo de productos
+          </h1>
+          <p id="store-tagline" class="text-xs sm:text-sm text-[#58615D] mt-0.5">
+            Víveres frescos, atención directa y entrega el mismo día
+          </p>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-[#58615D]">
+          <span id="results-counter" class="font-semibold tabular-nums">8 productos</span>
+          <span>·</span>
+          <span>Precios en <strong class="text-[#141917]">USD</strong> y <strong class="text-[#141917]">Bs.</strong></span>
+        </div>
+      </div>
+
+      <!-- Filtros rápidos horizontales -->
+      <nav aria-label="Filtros por categoría" class="mb-4 sm:mb-5 -mx-3 px-3 sm:mx-0 sm:px-0">
+        <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+          <!-- Render dinámico desde app.js -->
+        </div>
+      </nav>
+
+      <!-- Cuadrícula de productos -->
+      <div
+        id="products-grid"
+        class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4"
+      >
+        <!-- Render dinámico desde app.js -->
+      </div>
+
+      <!-- Estado vacío de búsqueda -->
+      <div
+        id="empty-catalog-state"
+        class="hidden py-14 px-4 text-center bg-white border border-[#E4E2DA] rounded-2xl mt-2"
+      >
+        <div class="w-12 h-12 rounded-2xl bg-[#F0EFEA] text-[#58615D] flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+          </svg>
+        </div>
+        <p class="font-bold text-[#141917] text-base">No encontramos productos</p>
+        <p class="text-sm text-[#58615D] mt-1">Prueba otro término de búsqueda o cambia la categoría seleccionada.</p>
+        <button
+          id="reset-filters-btn"
+          type="button"
+          class="mt-4 inline-flex items-center justify-center h-10 px-4 rounded-xl bg-[#141917] text-white text-sm font-semibold hover:bg-[#242B28] transition-colors"
+        >
+          Ver todo el catálogo
+        </button>
+      </div>
+    </section>
+
+    <!-- VISTA ADMINISTRATIVA (#/admin) -->
+    <section id="view-admin" class="hidden max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+      <!-- Render dinámico desde app.js (pantalla de PIN o panel completo) -->
+    </section>
+  </main>
+
+  <!-- Pie de página (visible en vista pública) -->
+  <footer id="store-footer" class="bg-white border-t border-[#E4E2DA] mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 grid grid-cols-1 md:grid-cols-12 gap-8">
+      <!-- Dirección y Google Maps -->
+      <div class="md:col-span-4 space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-lg bg-[#0E6245] text-white flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+          </span>
+          <h2 id="footer-store-name" class="font-extrabold text-base text-[#141917]">Bodegón La Esquina</h2>
+        </div>
+        <p id="footer-address" class="text-sm text-[#58615D] leading-relaxed">
+          Av. Principal de Los Dos Caminos, Local 14, Caracas
+        </p>
+        <a
+          id="footer-maps-link"
+          href="https://maps.google.com/?q=Los+Dos+Caminos+Caracas"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-[#CECCC3] bg-[#F6F5F1] hover:bg-[#ECEAE3] text-sm font-semibold text-[#141917] transition-colors"
+        >
+          <svg class="w-4 h-4 text-[#0E6245]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+          </svg>
+          Ver en Google Maps
+        </a>
+      </div>
+
+      <!-- Horarios -->
+      <div class="md:col-span-3 space-y-3">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#58615D]">Horarios de atención</h3>
+        <ul id="footer-schedule" class="space-y-2 text-sm">
+          <!-- Render dinámico -->
+        </ul>
+      </div>
+
+      <!-- 3 Preguntas frecuentes desplegables -->
+      <div class="md:col-span-5 space-y-2.5">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#58615D] mb-2">Preguntas frecuentes</h3>
+        <div id="footer-faqs" class="divide-y divide-[#E4E2DA] border border-[#E4E2DA] rounded-2xl bg-[#FAF9F6] overflow-hidden">
+          <!-- Render dinámico -->
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t border-[#E4E2DA] bg-[#FAF9F6]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-20 sm:pb-6 sm:pr-44 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#58615D]">
+        <p>© <span id="footer-year"></span> <span id="footer-copy-name">Bodegón La Esquina</span>. Precios sujetos a actualización según tasa vigente.</p>
+        <a href="#/admin" class="font-semibold hover:text-[#141917] underline underline-offset-4 whitespace-nowrap">Acceso administrador</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botón flotante de WhatsApp directo -->
+  <a
+    id="floating-wa-btn"
+    href="https://wa.me/584121234567"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-20 inline-flex items-center gap-2 h-12 sm:h-14 px-3.5 sm:px-4 rounded-full bg-[#1DA851] hover:bg-[#178F44] text-white shadow-lg shadow-[#1DA851]/30 transition-all hover:scale-105 active:scale-95"
+    aria-label="Contactar por WhatsApp"
+  >
+    <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.48 0 .14 5.34.14 11.92c0 2.1.55 4.15 1.59 5.95L0 24l6.3-1.65a11.9 11.9 0 005.76 1.47h.01c6.58 0 11.92-5.34 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42zM12.06 21.8h-.01a9.88 9.88 0 01-5.04-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.84 9.84 0 01-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 012.89 6.99c0 5.45-4.44 9.88-9.89 9.88zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51-.17-.01-.37-.01-.57-.01-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+    </svg>
+    <span class="hidden sm:inline text-sm font-bold">WhatsApp</span>
+  </a>
+
+  <!-- Cajón lateral de Carrito y Checkout -->
+  <div id="cart-overlay" class="hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
+    <div id="cart-backdrop" class="absolute inset-0 bg-[#141917]/50 backdrop-blur-[2px] backdrop-enter"></div>
+    <aside class="absolute inset-y-0 right-0 w-full max-w-md bg-white shadow-2xl flex flex-col drawer-enter">
+      <!-- Header drawer -->
+      <div class="px-4 sm:px-5 py-3.5 border-b border-[#E4E2DA] flex items-center justify-between bg-white shrink-0">
+        <div>
+          <h2 id="cart-drawer-title" class="text-base font-extrabold text-[#141917]">Tu pedido</h2>
+          <p id="cart-drawer-rate" class="text-xs text-[#58615D] tabular-nums">Tasa vigente: Bs. 54,85 / $</p>
+        </div>
+        <button
+          id="close-cart-btn"
+          type="button"
+          class="w-9 h-9 rounded-xl border border-[#E4E2DA] flex items-center justify-center text-[#58615D] hover:text-[#141917] hover:bg-[#F6F5F1] transition-colors"
+          aria-label="Cerrar carrito"
+        >
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Cuerpo scrollable -->
+      <div id="cart-drawer-body" class="flex-1 overflow-y-auto px-4 sm:px-5 py-4 space-y-5">
+        <!-- Lista de items -->
+        <div id="cart-items-container" class="space-y-2.5"></div>
+
+        <!-- Resumen de totales -->
+        <div id="cart-totals-box" class="hidden rounded-2xl bg-[#F6F5F1] border border-[#E4E2DA] p-3.5 space-y-2">
+          <div class="flex items-center justify-between text-xs text-[#58615D]">
+            <span>Subtotal estimado</span>
+            <span id="cart-subtotal-usd" class="font-semibold tabular-nums text-[#141917]">$0.00</span>
+          </div>
+          <div class="flex items-baseline justify-between pt-2 border-t border-[#E4E2DA]">
+            <span class="text-sm font-bold text-[#141917]">Total general</span>
+            <div class="text-right">
+              <div id="cart-total-usd" class="text-lg font-extrabold tabular-nums text-[#0E6245]">$0.00</div>
+              <div id="cart-total-bs" class="text-xs font-bold tabular-nums text-[#58615D]">Bs. 0,00</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Formulario de Checkout obligatorio -->
+        <form id="checkout-form" novalidate class="hidden space-y-3.5 pt-1">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-[#141917]">Datos para tu pedido</h3>
+            <span class="text-[11px] font-medium text-[#58615D]">* Obligatorios</span>
+          </div>
+
+          <!-- Nombre / Razón Social -->
+          <div>
+            <label for="cust-name" class="block text-xs font-semibold text-[#141917] mb-1">
+              Nombre y Apellido / Razón Social *
+            </label>
+            <input
+              id="cust-name"
+              name="fullName"
+              type="text"
+              required
+              placeholder="Ej: María Pérez o Inversiones Sol C.A."
+              class="w-full h-10 px-3 text-sm rounded-xl border border-[#CECCC3] bg-white focus:border-[#0E6245] focus:outline-none"
+            />
+            <p class="field-error hidden text-xs text-[#B42318] mt-1 font-medium"></p>
+          </div>
+
+          <!-- Cédula / RIF -->
+          <div>
+            <label for="cust-id-number" class="block text-xs font-semibold text-[#141917] mb-1">
+              Cédula o RIF *
+            </label>
+            <div class="flex gap-2">
+              <select
+                id="cust-id-type"
+                name="idType"
+                class="w-16 h-10 px-2 text-sm font-bold rounded-xl border border-[#CECCC3] bg-[#F6F5F1] focus:border-[#0E6245] focus:outline-none"
+                aria-label="Tipo de documento"
+              >
+                <option value="V">V</option>
+                <option value="E">E</option>
+                <option value="J">J</option>
+                <option value="G">G</option>
+                <option value="P">P</option>
+              </select>
+              <input
+                id="cust-id-number"
+                name="idNumber"
+                type="text"
+                inputmode="numeric"
+                required
+                placeholder="Ej: 18456789"
+                class="flex-1 h-10 px-3 text-sm rounded-xl border border-[#CECCC3] bg-white tabular-nums focus:border-[#0E6245] focus:outline-none"
+              />
+            </div>
+            <p class="field-error hidden text-xs text-[#B42318] mt-1 font-medium"></p>
+          </div>
+
+          <!-- Teléfono -->
+          <div>
+            <label for="cust-phone" class="block text-xs font-semibold text-[#141917] mb-1">
+              Teléfono (WhatsApp) *
+            </label>
+            <input
+              id="cust-phone"
+              name="phone"
+              type="tel"
+              required
+              placeholder="Ej: 0412-1234567"
+              class="w-full h-10 px-3 text-sm rounded-xl border border-[#CECCC3] bg-white tabular-nums focus:border-[#0E6245] focus:outline-none"
+            />
+            <p class="field-error hidden text-xs text-[#B42318] mt-1 font-medium"></p>
+          </div>
+
+          <!-- Modalidad de entrega -->
+          <div>
+            <span class="block text-xs font-semibold text-[#141917] mb-1.5">Modalidad de entrega *</span>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="deliveryMethod" value="Retiro en tienda" class="sr-only peer" checked />
+                <div class="h-10 rounded-xl border border-[#CECCC3] px-2.5 flex items-center justify-center gap-1.5 text-xs font-bold text-[#58615D] peer-checked:border-[#0E6245] peer-checked:bg-[#E6F4EE] peer-checked:text-[#0E6245] transition-colors">
+                  <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M5 10v9a1 1 0 001 1h12a1 1 0 001-1v-9M4 6l1-2h14l1 2v4H4V6z"/>
+                  </svg>
+                  Retiro en tienda
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="deliveryMethod" value="Delivery" class="sr-only peer" />
+                <div class="h-10 rounded-xl border border-[#CECCC3] px-2.5 flex items-center justify-center gap-1.5 text-xs font-bold text-[#58615D] peer-checked:border-[#0E6245] peer-checked:bg-[#E6F4EE] peer-checked:text-[#0E6245] transition-colors">
+                  <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/>
+                  </svg>
+                  Delivery
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Dirección condicional si elige Delivery -->
+          <div id="delivery-address-wrap" class="hidden">
+            <label for="cust-address" class="block text-xs font-semibold text-[#141917] mb-1">
+              Dirección exacta y punto de referencia *
+            </label>
+            <textarea
+              id="cust-address"
+              name="address"
+              rows="2"
+              placeholder="Ej: Urb. El Rosal, Calle A, Edif. Parque, Piso 3. Frente a la panadería."
+              class="w-full p-3 text-sm rounded-xl border border-[#CECCC3] bg-white focus:border-[#0E6245] focus:outline-none resize-none"
+            ></textarea>
+            <p class="field-error hidden text-xs text-[#B42318] mt-1 font-medium"></p>
+          </div>
+
+          <!-- Método de pago -->
+          <div>
+            <label for="cust-payment" class="block text-xs font-semibold text-[#141917] mb-1">
+              Método de pago *
+            </label>
+            <select
+              id="cust-payment"
+              name="paymentMethod"
+              required
+              class="w-full h-10 px-3 text-sm font-medium rounded-xl border border-[#CECCC3] bg-white focus:border-[#0E6245] focus:outline-none"
+            >
+              <option value="">Selecciona un método de pago…</option>
+              <option value="Pago Móvil">Pago Móvil</option>
+              <option value="Punto de Venta">Punto de Venta</option>
+              <option value="Efectivo">Efectivo</option>
+              <option value="Transferencia">Transferencia</option>
+              <option value="Cashea">Cashea</option>
+            </select>
+            <p class="field-error hidden text-xs text-[#B42318] mt-1 font-medium"></p>
+          </div>
+
+          <!-- Notas opcionales -->
+          <div>
+            <label for="cust-notes" class="block text-xs font-semibold text-[#58615D] mb-1">
+              Observaciones (opcional)
+            </label>
+            <input
+              id="cust-notes"
+              name="notes"
+              type="text"
+              placeholder="Ej: Enviar vuelto en efectivo, sin bolsa, etc."
+              class="w-full h-9 px-3 text-sm rounded-xl border border-[#E4E2DA] bg-[#FAF9F6] focus:bg-white focus:border-[#0E6245] focus:outline-none"
+            />
+          </div>
+        </form>
+      </div>
+
+      <!-- Footer fijo del drawer -->
+      <div id="cart-drawer-footer" class="hidden px-4 sm:px-5 py-3.5 border-t border-[#E4E2DA] bg-white shrink-0 space-y-2">
+        <button
+          id="send-whatsapp-btn"
+          type="button"
+          class="w-full h-12 rounded-xl bg-[#1DA851] hover:bg-[#178F44] active:scale-[0.99] text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-sm transition-all"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.48 0 .14 5.34.14 11.92c0 2.1.55 4.15 1.59 5.95L0 24l6.3-1.65a11.9 11.9 0 005.76 1.47h.01c6.58 0 11.92-5.34 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42zM12.06 21.8h-.01a9.88 9.88 0 01-5.04-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.84 9.84 0 01-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.83 9.83 0 012.89 6.99c0 5.45-4.44 9.88-9.89 9.88zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51-.17-.01-.37-.01-.57-.01-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.08.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+          </svg>
+          Enviar pedido por WhatsApp
+        </button>
+        <div class="flex items-center justify-between text-[11px] text-[#58615D]">
+          <button id="clear-cart-btn" type="button" class="hover:text-[#B42318] font-medium">Vaciar carrito</button>
+          <span class="tabular-nums">Total: <strong id="footer-cta-usd" class="text-[#141917]">$0.00</strong></span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Contenedor de toasts -->
+  <div
+    id="toast-container"
+    class="fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] flex flex-col gap-2 items-center pointer-events-none w-full px-4 max-w-sm"
+    aria-live="polite"
+  ></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

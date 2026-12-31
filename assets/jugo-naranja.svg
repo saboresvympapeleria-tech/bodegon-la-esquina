@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Jugo de Naranja 100% Natural 1L">
+  <defs>
+    <linearGradient id="bgj" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F7F6F2"/>
+      <stop offset="100%" stop-color="#ECEAE3"/>
+    </linearGradient>
+    <linearGradient id="juice" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="45%" stop-color="#FB923C"/>
+      <stop offset="80%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="glassShine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45"/>
+      <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="shj" x="-20%" y="-10%" width="140%" height="130%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#7C2D12" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="600" height="600" fill="url(#bgj)"/>
+  <ellipse cx="300" cy="512" rx="108" ry="18" fill="#000000" opacity="0.08"/>
+  <g filter="url(#shj)">
+    <!-- Cuello y tapa -->
+    <rect x="266" y="76" width="68" height="32" rx="7" fill="#1F2933"/>
+    <rect x="272" y="106" width="56" height="44" rx="4" fill="#FDE68A" opacity="0.45"/>
+    <path d="M268 112 H332 L328 158 L380 228 Q392 246 392 272 V474 Q392 504 360 504 H240 Q208 504 208 474 V272 Q208 246 220 228 L272 158 Z" fill="url(#juice)"/>
+    <!-- Espuma / borde superior del líquido -->
+    <path d="M236 208 Q300 222 364 208 L380 228 Q392 246 392 272 V278 H208 V272 Q208 246 220 228 Z" fill="#FDBA74" opacity="0.5"/>
+    <!-- Reflejo de botella de vidrio -->
+    <rect x="224" y="246" width="44" height="236" rx="22" fill="url(#glassShine)"/>
+    <rect x="358" y="268" width="14" height="196" rx="7" fill="#FFFFFF" opacity="0.22"/>
+    <!-- Etiqueta minimalista -->
+    <rect x="208" y="294" width="184" height="132" fill="#FAF8F4"/>
+    <rect x="208" y="294" width="184" height="5" fill="#F97316"/>
+    <rect x="208" y="421" width="184" height="5" fill="#F97316"/>
+    <!-- Rodaja de naranja minimal -->
+    <circle cx="300" cy="336" r="22" fill="#FB923C"/>
+    <circle cx="300" cy="336" r="17" fill="#FDE68A"/>
+    <path d="M300 319 V353 M283 336 H317 M288 324 L312 348 M312 324 L288 348" stroke="#FAF8F4" stroke-width="2.2"/>
+    <text x="300" y="382" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="800" letter-spacing="1.2" fill="#1F2933">NARANJA 100%</text>
+    <text x="300" y="402" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="600" letter-spacing="1.2" fill="#6B7280">NATURAL · 1 LITRO</text>
+    <!-- Borde sutil de la botella -->
+    <path d="M268 112 H332 L328 158 L380 228 Q392 246 392 272 V474 Q392 504 360 504 H240 Q208 504 208 474 V272 Q208 246 220 228 L272 158 Z" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.35"/>
+  </g>
+</svg>

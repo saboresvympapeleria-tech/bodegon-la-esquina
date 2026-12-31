@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img" aria-label="Jamón de Pierna 250g">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F7F6F2"/>
+      <stop offset="100%" stop-color="#ECEAE3"/>
+    </linearGradient>
+    <linearGradient id="tray" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E7E5DE"/>
+    </linearGradient>
+    <linearGradient id="ham" x1="0" y1="0" x2="1" y2="0.8">
+      <stop offset="0%" stop-color="#E7A19E"/>
+      <stop offset="55%" stop-color="#D8817E"/>
+      <stop offset="100%" stop-color="#C66B68"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#3C2A24" flood-opacity="0.14"/>
+    </filter>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <ellipse cx="300" cy="435" rx="185" ry="26" fill="#000000" opacity="0.06"/>
+  <g filter="url(#shadow)" transform="translate(0, 8)">
+    <!-- Bandeja -->
+    <rect x="115" y="180" width="370" height="230" rx="28" fill="url(#tray)" stroke="#D9D6CD" stroke-width="4"/>
+    <rect x="135" y="198" width="330" height="194" rx="20" fill="#FAF9F5" stroke="#E8E6DF" stroke-width="2"/>
+    <!-- Lonjas de jamón escalonadas -->
+    <g>
+      <rect x="160" y="218" width="165" height="128" rx="18" fill="url(#ham)" stroke="#F4D7D5" stroke-width="5"/>
+      <rect x="215" y="232" width="175" height="132" rx="18" fill="url(#ham)" stroke="#F4D7D5" stroke-width="5"/>
+      <rect x="265" y="246" width="170" height="126" rx="18" fill="url(#ham)" stroke="#F6DBD9" stroke-width="5"/>
+      <!-- Detalle sutil de vetas -->
+      <path d="M292 272 C328 265, 360 280, 405 270" fill="none" stroke="#F4D0CE" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+      <path d="M286 306 C332 296, 372 315, 412 302" fill="none" stroke="#F4D0CE" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+      <path d="M295 340 C338 332, 372 346, 406 336" fill="none" stroke="#F4D0CE" stroke-width="3" stroke-linecap="round" opacity="0.45"/>
+    </g>
+    <!-- Faja de papel minimalista -->
+    <rect x="155" y="346" width="290" height="64" rx="10" fill="#1F2933"/>
+    <text x="300" y="376" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" letter-spacing="1.5" fill="#F9FAFB">JAMÓN DE PIERNA</text>
+    <text x="300" y="396" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="500" letter-spacing="1" fill="#D1D5DB">REBANADO · 250g</text>
+    <!-- Brillo film transparente -->
+    <path d="M148 212 L255 212 L195 335 L148 335 Z" fill="#FFFFFF" opacity="0.16"/>
+  </g>
+</svg>
